@@ -1,6 +1,7 @@
 /* required definitions */
 #ifndef _ASM
-struct intstate {
+
+struct regstate {
     int r0;
     int r1;
     int r2;
@@ -12,13 +13,46 @@ struct intstate {
     int psw;
 };
 
+struct segstate {
+    union {
+        struct {
+            int pars[8];
+            int pdrs[8];
+        } comb;
+        struct {
+            int ipars[8];
+            int ipdrs[8];
+            int dpars[8];
+            int dpdrs[8];
+        } split;
+    } segments;
+};
+
+#define MMMODE_COMB     0
+#define MMMODE_SPLIT    1
+#define PCB_8KBSTACK    0
+#define PCB_16KBSTACK   1
+struct pcb {
+    int mmmode;
+    int stacksz;
+    struct segstate segments;
+};
+
+struct tcb {
+    struct regstate state;
+    int stackpar[2];
+    int stackpdr[2];
+};
+
 extern long jiffies;
 
 extern void wait(void);
 #endif /*_ASM*/
 
-#define HZ  60
-#define PTRBASE 8
+#define SEGSIZE     8192
+#define HZ          60
+#define PTRBASE     8
+
 /* machine-specific definitions */
 
 #define PRIO(n) (n << 5)
@@ -91,6 +125,39 @@ extern void wait(void);
 
 #ifndef _ASM
 
-void timer_init(void);
+struct intstate {
+    int dovl;
+    int iovl;
+    int r0;
+    int r1;
+    int r2;
+    int r3;
+    int r4;
+    int r5;
+    int sp;
+    int pc;
+    int psw;
+};
+
+#define MAXOVLS         16
+
+/* overlays apply to I/D pages 2-5 on the pdp-11, interrupt code will ensure a given overlay is present */
+#define OVLMODE_TEXT    0
+#define OVLMODE_DATA    1
+struct ovldef {
+    int mode;
+    int nr;
+    int ovllen;
+    int pars[4];
+    int pdrs[4];
+};
+
+extern struct ovldef iovls[MAXOVLS];
+extern struct ovldef dovls[MAXOVLS];
+extern int curiovl;
+extern int curdovl;
+
+extern void initovl(void);
+extern void initkw11(void);
 
 #endif /*_ASM*/

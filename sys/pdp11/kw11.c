@@ -9,7 +9,7 @@ void clk_interrupt(void) {
     jiffies++;
 }
 
-void timer_init(void) {
+void initkw11(void) {
     jiffies = 0;
     INSTALL_INTVEC(CLKVEC, vector_clk, PRIO(6));
     UNIBUS_WRITE_WORD(LKS, 0x40);

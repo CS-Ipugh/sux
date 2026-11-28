@@ -5,6 +5,8 @@
     .extern _startup
 /*
  *  -BOOT STATE-
+ * we start in kernel mode, I/O page mapped to page 7, stack mapped to page 6
+ * stack page must be an empty page right after the end of the kernel
  */
 _pdp11_entry:
     jsr pc, _startup

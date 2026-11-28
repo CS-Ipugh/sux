@@ -2,12 +2,10 @@
 #include "machdef.h"
 
 void startup(void) {
-    long a = 53353;
-    timer_init();
+    initovl();
+    initkw11();
     if (consoledev.cn_probe(&consoledev) == 0) {
         consoledev.cn_init(&consoledev);
     }
-    if ((a / 4121) == 0) {
-
-    }
 }
+
