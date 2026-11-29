@@ -20,6 +20,10 @@ _wait:
     wait
     rts pc
 
+    .globl _halt
+_halt:
+    halt
+
     .data
     .even
     .globl _vecbase

@@ -47,6 +47,7 @@ struct tcb {
 extern long jiffies;
 
 extern void wait(void);
+extern void halt(void);
 #endif /*_ASM*/
 
 #define SEGSIZE     8192
@@ -122,6 +123,7 @@ extern void wait(void);
 #define TRPPWR  000024
 #define TRPEMT  000030
 #define TRPSYS  000034
+#define TRPMMU  000250
 
 #ifndef _ASM
 
@@ -134,7 +136,6 @@ struct intstate {
     int r3;
     int r4;
     int r5;
-    int sp;
     int pc;
     int psw;
 };
@@ -159,5 +160,6 @@ extern int curdovl;
 
 extern void initovl(void);
 extern void initkw11(void);
+extern void inittrap(void);
 
 #endif /*_ASM*/

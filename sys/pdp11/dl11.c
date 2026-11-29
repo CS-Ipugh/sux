@@ -62,6 +62,10 @@ static void cons_init(struct consdev* dev) {
 }
 
 static void cons_lock(struct consdev* dev) {
+    while (console_lock) {
+        wait();
+    }
+    
     console_lock = 1;
 }
 
