@@ -34,6 +34,8 @@ with open('vmunix', 'rb') as file:
 
     out.write("set cpu history=1000\n")
     out.write("set cpu 2M\n")
+    out.write("set cpu 11/70\n")
+    
         
 
     if text_size & 1:
@@ -81,4 +83,5 @@ with open('vmunix', 'rb') as file:
     out.write("d ksp 160000\n")
     out.write("d mmr0 000001\n")
     out.write("d mmr3 000024\n")
+    out.write("d r0 255\n")
     

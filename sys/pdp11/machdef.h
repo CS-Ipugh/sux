@@ -45,6 +45,7 @@ struct tcb {
 };
 
 extern long jiffies;
+extern long memsize;
 
 extern void wait(void);
 extern void halt(void);
@@ -59,6 +60,9 @@ extern void halt(void);
 #define PRIO(n) (n << 5)
 
 /* device CSRs */
+
+/* PDP-11/70 memory size register */
+#define LOWSZ   0177760
 
 /* PSW + hardware memory management CSRs */
 #define SSR0    0177572
