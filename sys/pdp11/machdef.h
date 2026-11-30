@@ -1,16 +1,18 @@
 /* required definitions */
 #ifndef _ASM
 
+typedef int register_t;
+
 struct regstate {
-    int r0;
-    int r1;
-    int r2;
-    int r3;
-    int r4;
-    int r5;
-    int sp;
-    int pc;
-    int psw;
+    register_t r0;
+    register_t r1;
+    register_t r2;
+    register_t r3;
+    register_t r4;
+    register_t r5;
+    register_t sp;
+    register_t pc;
+    register_t psw;
 };
 
 struct segstate {
@@ -28,6 +30,21 @@ struct segstate {
     } segments;
 };
 
+/*
+ * pointer to allocated memory
+ */
+struct externptr {
+    int ovlid;
+    void* ptr;
+};
+
+#define OVERLAY(var) \
+    var = curdovl; \
+    loadovld(exptr.ovlid)
+
+#define RESTOREOVL(var) \
+    loadovld(var)
+
 #define MMMODE_COMB     0
 #define MMMODE_SPLIT    1
 #define PCB_8KBSTACK    0
@@ -42,6 +59,8 @@ struct tcb {
     struct regstate state;
     int stackpar[2];
     int stackpdr[2];
+    unsigned kstackptr;
+    int kstackindx;
 };
 
 extern long jiffies;
