@@ -1,4 +1,5 @@
 #include <sys/cons.h>
+#include <sys/machdef.h>
 #include <stdarg.h>
 
 const char* digits = "0123456789abcdef";
@@ -12,21 +13,113 @@ void puts(const char* s) {
         putc(*s++);
 }
 
-void ltoa_p2(unsigned long n, int bits) {
-    char buffer[sizeof(long) * 4];
-    char* bufptr = &buffer[(sizeof(long) * 4) - 1];
+static void itoa(int n, int pad, int base) {
+    char buffer[12];
+    char* bufptr = &buffer[11];
 
     *bufptr = '\0';
-    bufptr--;
+    if (pad > 11)
+        pad = 11;
+
+    if (!n)
+        *--bufptr = '0';
+
     while (n) {
-        *bufptr = digits[n & ((1 << bits) - 1)];
-        bufptr--;
-        n >>= bits;
+        *--bufptr = digits[(int)(n % base)];
+        n /= base;
     }
+
+    while (bufptr > &buffer[11 - pad])
+        *--bufptr = '0';
 
     puts(bufptr);
 }
 
-void printfk(const char *fmt,  ...) {
+/*
+ * write formatted string to console device
+ * - supported format specifiers -
+ * %i, %d - signed integer, decimal
+ * %x - integer, hexadecimal
+ * %o - integer, octal
+ * %s - string
+ * %c - character
+ * %p - pointer, auto padding, hex or octal (depends on platform)
+ * %l - long override
+ * %% - emit % character
+ * - padding specifiers are supported up to 11 digits -
+ */
+void printf(const char *fmt,  ...) {
+    int ival, nrpad, chr0, chr1, infmt, i;
+    char* str;
+    va_list args;
 
+    consoledev.cn_lock(&consoledev);
+
+    va_start(args, fmt);
+    for (i = 0; (chr0 = fmt[i]) != 0; i++) {
+        nrpad = 0;
+loopswitch:
+        str = (char*)0;
+        ival = 0;
+        chr1 = fmt[i + 1];
+        
+        if (chr0 == '%') {
+            if (chr1 == '\0')
+                break;
+            infmt = 1;
+            chr0 = fmt[++i];
+            goto loopswitch;
+        }
+
+        if (infmt) {
+            switch (chr0) {
+            case '0': case '1': case '2': case '3':
+            case '4': case '5': case '6': case '7':
+            case '8': case '9':
+                nrpad = nrpad * 10 + (chr0 - '0');
+                chr0 = fmt[++i];
+                goto loopswitch;
+            case 'i': case 'd':
+                ival = va_arg(args, int);
+                itoa(ival, nrpad, 10);
+                nrpad = 0;
+                break;
+            case 'x':
+                ival = va_arg(args, int);
+                itoa(ival, nrpad, 16);
+                break;
+            case 'o':
+                ival = va_arg(args, int);
+                itoa(ival, nrpad, 8);
+                break;
+            case 's':
+                str = va_arg(args, char*);
+                if (str == (char*)0)
+                    str = "<null>";
+                puts(str);
+                break;
+            case 'c':
+                ival = va_arg(args, int);
+                putc(ival);
+                break;
+            case 'p':
+                ival = va_arg(args, int);
+                nrpad = PTRPAD;
+                itoa(ival, nrpad, PTRBASE);
+                break;
+            case '%':
+                putc('%');
+                break;
+            default:
+                putc(chr0);
+            }
+            nrpad = 0;
+            infmt = 0;
+        } else {
+            putc(chr0);
+        }
+    }
+
+    consoledev.cn_unlock(&consoledev);
+    va_end(args);
 }

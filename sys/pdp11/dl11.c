@@ -2,15 +2,37 @@
 #include "machdef.h"
 #include "io.h"
 
+#define TXBUFSZ 32
+
 static int console_lock = 0;
 static int tx_ready = 0;
 static int rx_ready = 0;
+static int txindx = 0;
+static char txbuf[TXBUFSZ];
 
 extern void vector_tx(void);
 extern void vector_rx(void);
 
+static char popbuf(void) {
+    int i;
+    char ch = txbuf[0];
+    for (i = 1; i < txindx; i++)
+        txbuf[i - 1] = txbuf[i];
+    
+    txindx--;
+    return ch;
+}
+
+static void pushbuf(char ch) {
+    txbuf[txindx++] = ch;
+}
+
 void tx_interrupt(void) {
-    tx_ready = 1;
+    if (txindx > 0) {
+        UNIBUS_WRITE_BYTE(XBUF, popbuf());
+    } else {
+        tx_ready = 1;
+    }
 }
 
 void rx_interrupt(void) {
@@ -48,9 +70,18 @@ static int dl11_getc(void) {
 }
 
 static void dl11_putc(int c) {
-    dl11_waittx();
-    UNIBUS_WRITE_BYTE(XBUF, (char)c);
-    tx_ready = 0;
+    if (tx_ready) {
+        UNIBUS_WRITE_BYTE(XBUF, (char)c);
+        tx_ready = 0;
+    } else {
+        if (txindx >= TXBUFSZ - 1) {
+            dl11_waittx();
+            UNIBUS_WRITE_BYTE(XBUF, (char)c);
+            tx_ready = 0;
+        } else {
+            pushbuf(c);
+        }
+    }
 }
 
 static int cons_probe(struct consdev* dev) {   

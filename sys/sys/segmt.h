@@ -16,10 +16,10 @@
 
 struct segment {
     long base;
-    int length;
-    int type;
-    int flags;
-    int indx;
+    short length;
+    short type;
+    short flags;
+    short indx;
     long swapindx;
 };
 

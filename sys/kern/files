@@ -1,1 +1,1 @@
-kern/kern_cons.c
+kern/kern_cons.c kern/kern_string.c

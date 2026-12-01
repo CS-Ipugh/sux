@@ -9,14 +9,10 @@
  *  stack page must be an empty page right after the end of the kernel
  *  the kernel should be loaded contiguously at the start of memory, as we use all the memory after the stack page
  *  -REGISTER STATE-
- *  R0 - size of memory in 8KB increments, 0 to auto-detect
+ *  R0 - size of memory in 8KB increments
  *  SP - 160000/0xE000
  */
 _pdp11_entry:
-    cmp $0, r0 
-    bne 1f
-    movb @$LOWSZ+1, r0
-1:
     mov r0, -(sp)
     jsr pc, _startup
 .loop:
@@ -32,6 +28,20 @@ _wait:
     .globl _halt
 _halt:
     halt
+
+    .extern _incritical
+    .globl _entercritical
+_entercritical:
+    mov @$PSW, r0
+    mov $1, _incritical
+    spl $7
+    rts pc
+
+    .globl _exitcritical
+_exitcritical:
+    mov 2(sp), @$PSW
+    clr _incritical
+    rts pc
 
     .data
     .even

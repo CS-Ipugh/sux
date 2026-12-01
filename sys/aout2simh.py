@@ -33,10 +33,8 @@ with open('vmunix', 'rb') as file:
     print(f"magic={magic:06o} text_size={text_size:06o} data_size={data_size:06o} bss_size={bss_size:06o} text_base={text_base:06o} data_base={data_base:06o} stack_base={stack_base:08o}")
 
     out.write("set cpu history=1000\n")
-    out.write("set cpu 2M\n")
+    out.write("set cpu 4M\n")
     out.write("set cpu 11/70\n")
-    
-        
 
     if text_size & 1:
         text_array.append(0)
@@ -83,5 +81,5 @@ with open('vmunix', 'rb') as file:
     out.write("d ksp 160000\n")
     out.write("d mmr0 000001\n")
     out.write("d mmr3 000024\n")
-    out.write("d r0 255\n")
+    out.write("d r0 777\n")
     

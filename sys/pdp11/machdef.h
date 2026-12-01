@@ -65,14 +65,29 @@ struct tcb {
 
 extern long jiffies;
 extern long memsize;
+extern int incritical;
 
 extern void wait(void);
 extern void halt(void);
+
+/* 
+ * raise priority level to 7, save previous priority level
+ * use this when managing overlays[*] or dealing w/ memory management on the kernel's address space
+ * [*changing the current kernel data/text overlay doesn't need critical sections, as interrupt code will properly save and restore it]
+ * do not use the console inside a critical section. you will hang the system.
+ */
+extern int entercritical(void);
+
+/* restore priority level */
+extern void exitcritical(int state);
+
 #endif /*_ASM*/
 
+#define KSTKSZ      256
 #define SEGSIZE     8192
 #define HZ          60
 #define PTRBASE     8
+#define PTRPAD      6
 
 /* machine-specific definitions */
 
@@ -84,6 +99,7 @@ extern void halt(void);
 #define LOWSZ   0177760
 
 /* PSW + hardware memory management CSRs */
+#define PSW     0177776
 #define SSR0    0177572
 #define SSR1    0177574
 #define SSR2    0177576
